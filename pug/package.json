@@ -21,6 +21,10 @@
 		"!test",
 		"!test-stubs"
 	],
+	"funding": {
+		"type": "opencollective",
+		"url": "https://opencollective.com/11ty"
+	},
 	"type": "module",
 	"directories": {
 		"test": "test"

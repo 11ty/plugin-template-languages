@@ -27,10 +27,7 @@
 		"web-components",
 		"custom-elements"
 	],
-	"author": {
-		"name": "Zach Leatherman",
-		"url": "https://zachleat.com/"
-	},
+	"author": "Zach Leatherman (https://zachleat.com/)",
 	"license": "MIT",
 	"repository": {
 		"type": "git",
