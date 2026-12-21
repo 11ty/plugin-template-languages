@@ -1,5 +1,3 @@
-import { createHash } from 'node:crypto'
-
 import debugUtil from 'debug'
 import pug	from 'pug'
 
@@ -7,74 +5,51 @@ import DEFAULT_PUG_OPTIONS from './defaults.js'
 
 
 const debug 	= debugUtil('Eleventy:Plugins:Pug')
-const debugDev 	= debugUtil('Dev:Eleventy:Plugins:Pug')
 
-let cache = {}
+/**
+ *	@param {Object} [options = {}] - Pug options
+ */
+export default function createPugExtension(options = {}) {
+	const pugOptions = Object.assign({}, DEFAULT_PUG_OPTIONS, options)
 
-function getCacheKey(renderOptions, inputSource) {
-	const hash = createHash('md5')
-	hash.update(JSON.stringify({ renderOptions, inputSource }))
-	return hash.digest('hex')
-}
+	// Path → source → compiled function, since a template’s permalink and content compile separately.
+	let cache = new Map()
 
-const extension = {
-	outputFileExtension: 'html',
-	options: DEFAULT_PUG_OPTIONS,
+	return {
+		outputFileExtension: 'html',
 
-	async init() {
-		debug('Plugin initialized.')
-		debugDev('%O', this)
-		cache = {}
-	},
+		// Runs once per build, so the cache never outlives a watch rebuild.
+		init() {
+			cache = new Map()
+		},
 
-	/**
-	 *	Provides runtime Pug compilation for Eleventy.
-	 *	@param {String} inputSource - Source of the input file
-	 *	@param {String} inputPath   - Path of the input file
-	 *	@returns {String} The resulting code returned by Pug (currently, `pug.render()`).
-	 */
-	async compile(inputSource, inputPath) {
-		debugDev('inputSource: %s', inputSource)
-		debugDev('inputPath: %s',	inputPath)
+		/**
+		 *	@param {String} inputSource - Source of the input file
+		 *	@param {String} inputPath   - Path of the input file
+		 */
+		compile(inputSource, inputPath) {
+			let sources = cache.get(inputPath)
+			if (!sources) {
+				sources = new Map()
+				cache.set(inputPath, sources)
+			}
 
-		//	@TODO:	Determine if Eleventy provides a built-in way to
-		//			detect when rendering a layout.
+			let compiled = sources.get(inputSource)
+			if (!compiled) {
+				debug('Compiling %o', inputPath)
+				compiled = pug.compile(inputSource, {
+					...pugOptions,
+					basedir: pugOptions.basedir ?? this.config.directories.includes,
+					filename: inputPath,
+				})
+				sources.set(inputSource, compiled)
+			}
 
-		//	sometimes this is a layout, in which case it will
-		//	not be the same as `page.inputPath` (see `page`, below).
-		//
-		// const filename = path.resolve('.', inputPath)
-		// debug('compile resolved inputPath to filename: %s', filename)
+			this.addDependencies(inputPath, compiled.dependencies)
 
-		// Used to record dependencies after the fact.
-		const renderOptions = {
-			basedir: this.config.directories.input,
-			filename: inputPath,
-			filters: extension.options.filters,
-		}
-
-		// We don’t set `cache: true` in the Pug options since we want to
-		// invalidate the cache ourselves on every build (see `init`
-		// above). Note that `inputPath` is not enough as the plugin may
-		// render multiple parts of the same template, such as the
-		// permalink and the main content.
-		const key = getCacheKey(renderOptions, inputSource)
-		debugDev("Render key: %O", key)
-		const compiled = (cache[key] ??= pug.compile(inputSource, renderOptions))
-		this.addDependencies(inputPath, compiled.dependencies)
-		debugDev("Dependencies of %s: %s", inputPath, compiled.dependencies)
-
-		/** @param {Object} arg - Provided by Eleventy at runtime	*/
-		return async function(arg) {
-			debug(	 'about to render... inputPath: %O',	inputPath)
-
-			const output = compiled(arg)
-			return output
-		}
-	},
-	compileOptions: {
-		cache: false,
+			return function(data) {
+				return compiled(data)
+			}
+		},
 	}
 }
-
-export default extension;

@@ -1,7 +1,7 @@
 /**
  *	@fileoverview Plugin for Eleventy 3. Provides support for Pug templates.
  */
-import EleventyPugExtension from './extension.js'
+import createPugExtension from './extension.js'
 
 
 
@@ -25,17 +25,5 @@ export default function EleventyPluginPug(eleventyConfig, options = {}) {
 	// Tell Eleventy to process `*.pug` files
 	eleventyConfig.addTemplateFormats('pug')
 
-	// Prepare extension object
-	const PugExtension = EleventyPugExtension
-	PugExtension.options = Object.assign(PugExtension.options, options)
-
-	// PugExtension.options.basedir =
-	// 	options?.basedir
-	// 	??  path.normalize(
-	// 		eleventyConfig.dir.input,
-	// 		eleventyConfig.dir.includes
-	// 	)
-
-	// Specify behavior for `*.pug` files
-	eleventyConfig.addExtension('pug', PugExtension)
+	eleventyConfig.addExtension('pug', createPugExtension(options))
 }

@@ -156,6 +156,45 @@ block content
 		})
 	})
 
+	context('Options', function() {
+		const input = './pug/test-stubs/virtual'
+
+		it('Applies plugin options', async function() {
+			let results = await getResults(input, "index.pug", "input(checked=true)", {}, { doctype: "html" });
+			equal(results[0].content, `<input checked>`);
+		})
+
+		it('Does not leak options into other plugin instances', async function() {
+			await getResults(input, "index.pug", "input(checked=true)", {}, { doctype: "html" });
+			let results = await getResults(input, "index.pug", "input(checked=true)", {});
+			equal(results[0].content, `<input checked="checked"/>`);
+		})
+
+		it('Does not treat data as options', async function() {
+			let results = await getResults(input, "index.pug", "p= name", { name: "Zach", self: true });
+			equal(results[0].content, `<p>Zach</p>`);
+		})
+	})
+
+	context('Dependencies', function() {
+		it('Registers includes as dependencies', async function() {
+			let eleventyInstance = new Eleventy('./pug/test-stubs/virtual', undefined, {
+				config: function(eleventyConfig) {
+					eleventyConfig.addPlugin(plugin);
+					eleventyConfig.addTemplate("index.pug", `p
+	include /included.pug
+	include ../included-relative.pug`, {});
+				}
+			})
+
+			await eleventyInstance.toJSON();
+
+			let uses = eleventyInstance.eleventyConfig.usesGraph;
+			equal(uses.isFileRelevantTo("./pug/test-stubs/virtual/index.pug", "./pug/test-stubs/virtual/_includes/included.pug"), true);
+			equal(uses.isFileRelevantTo("./pug/test-stubs/virtual/index.pug", "./pug/test-stubs/included-relative.pug"), true);
+		})
+	})
+
 	context('Universal filters', function() {
 		const input = './pug/test-stubs/virtual'
 

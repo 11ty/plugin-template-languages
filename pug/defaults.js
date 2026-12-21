@@ -12,10 +12,11 @@ export const DEFAULT_PUG_OPTIONS = {
 	filename: 'Pug',
 
 	/**
-	 *	The root directory of all absolute inclusion.
-	 *	@type {String}
+	 *	The root directory of all absolute inclusion. Defaults to Eleventy’s includes directory.
+	 *	@type {String|undefined}
+	 *	@default undefined
 	 */
-	basedir: '.',
+	basedir: undefined,
 
 	/**
 	 *	If the doctype is not specified as part of the template, you can specify it here.

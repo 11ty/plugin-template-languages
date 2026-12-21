@@ -20,3 +20,19 @@ export default function (eleventyConfig) {
 	eleventyConfig.addPlugin(pugPlugin);
 }
 ```
+
+## Options
+
+Plugin options are passed to [Pug](https://pugjs.org/api/reference.html#options). `basedir` defaults to the Eleventy includes directory.
+
+```js
+export default function ($config) {
+	$config.addPlugin(pugPlugin, {
+		doctype: "html",
+		// Pug filters, here using Eleventy’s synchronous filters.
+		filters: $config.getFilters({ type: "sync" }),
+	});
+}
+```
+
+Template data is not used as Pug options.
