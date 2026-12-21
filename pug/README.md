@@ -47,6 +47,14 @@ export default function ($config) {
 
 Template data is not used as Pug options.
 
+## Universal filters
+
+Synchronous Eleventy filters are available on `this`, as in JavaScript templates.
+
+```pug
+a(href=this.url("/about/"))= this.slugify(title)
+```
+
 ## Permalinks
 
 Permalink strings render as Pug [plain text](https://pugjs.org/language/plain-text.html), so use [`#{}` (escaped) or `!{}` (unescaped)](https://pugjs.org/language/interpolation.html) for data.

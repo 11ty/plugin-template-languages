@@ -7,10 +7,24 @@ import DEFAULT_PUG_OPTIONS from './defaults.js'
 const debug 	= debugUtil('Eleventy:Plugins:Pug')
 
 /**
+ *	@param {Object} eleventyConfig
  *	@param {Object} [options = {}] - Pug options
  */
-export default function createPugExtension(options = {}) {
+export default function createPugExtension(eleventyConfig, options = {}) {
 	const pugOptions = Object.assign({}, DEFAULT_PUG_OPTIONS, options)
+
+	// Read on first render so filters added after the plugin are included; Pug is synchronous.
+	let filters
+
+	// Exposes filters on `this`, bound to `page` and `eleventy` like in JavaScript templates.
+	function render(compiled, data) {
+		const context = { page: data.page, eleventy: data.eleventy }
+		filters ??= eleventyConfig.getFilters({ type: 'sync' })
+		for (const [name, filter] of Object.entries(filters)) {
+			context[name] = (...args) => filter.call(context, ...args)
+		}
+		return compiled.call(context, data)
+	}
 
 	// Path → source → compiled function, since a template’s permalink and content compile separately.
 	let cache = new Map()
@@ -26,9 +40,9 @@ export default function createPugExtension(options = {}) {
 					return permalink
 				}
 
-				const render = pug.compile(`| ${permalink}`, { filename: inputPath })
+				const compiled = pug.compile(`| ${permalink}`, { filename: inputPath })
 				return function(data) {
-					return render(data)
+					return render(compiled, data)
 				}
 			},
 		},
@@ -63,7 +77,7 @@ export default function createPugExtension(options = {}) {
 			this.addDependencies(inputPath, compiled.dependencies)
 
 			return function(data) {
-				return compiled(data)
+				return render(compiled, data)
 			}
 		},
 	}

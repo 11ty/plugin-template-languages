@@ -219,6 +219,52 @@ block content
 		})
 	})
 
+	context('Universal filters on `this`', function() {
+		const input = './pug/test-stubs/virtual'
+
+		async function getFilterResults(content, data, configCallback) {
+			let eleventyInstance = new Eleventy(input, undefined, {
+				config: function(eleventyConfig) {
+					eleventyConfig.addPlugin(plugin);
+					configCallback?.(eleventyConfig);
+					eleventyConfig.addTemplate("index.pug", content, data);
+				}
+			})
+			return eleventyInstance.toJSON();
+		}
+
+		it('Calls a filter added after the plugin', async function() {
+			let results = await getFilterResults("p= this.toUpper(name)", { name: "Zach" }, eleventyConfig => {
+				eleventyConfig.addFilter("toUpper", (str) => str.toUpperCase());
+			});
+			equal(results[0].content, `<p>ZACH</p>`);
+		})
+
+		it('Calls a built-in filter in an attribute', async function() {
+			let results = await getFilterResults(`a(href=this.slugify("Hello World"))`, {});
+			equal(results[0].content, `<a href="hello-world"></a>`);
+		})
+
+		it('Binds page to the filter', async function() {
+			let results = await getFilterResults("p= this.myUrl()", {}, eleventyConfig => {
+				eleventyConfig.addFilter("myUrl", function() { return this.page.url; });
+			});
+			equal(results[0].content, `<p>/</p>`);
+		})
+
+		it('Calls a filter in a permalink', async function() {
+			let results = await getFilterResults("p hi", { title: "Hello World", permalink: "/#{this.slugify(title)}/" });
+			equal(results[0].outputPath, "./_site/hello-world/index.html");
+		})
+
+		it('Leaves out async filters', async function() {
+			let results = await getFilterResults("p= typeof this.later", {}, eleventyConfig => {
+				eleventyConfig.addFilter("later", async (str) => str);
+			});
+			equal(results[0].content, `<p>undefined</p>`);
+		})
+	})
+
 	context('Universal filters', function() {
 		const input = './pug/test-stubs/virtual'
 

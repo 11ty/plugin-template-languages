@@ -25,7 +25,7 @@ export default function EleventyPluginPug(eleventyConfig, options = {}) {
 	// Tell Eleventy to process `*.pug` files
 	eleventyConfig.addTemplateFormats('pug')
 
-	eleventyConfig.addExtension('pug', createPugExtension(options))
+	eleventyConfig.addExtension('pug', createPugExtension(eleventyConfig, options))
 }
 
 // Makes `require()` return the plugin function instead of the module namespace.
