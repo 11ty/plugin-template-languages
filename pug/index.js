@@ -27,3 +27,6 @@ export default function EleventyPluginPug(eleventyConfig, options = {}) {
 
 	eleventyConfig.addExtension('pug', createPugExtension(options))
 }
+
+// Makes `require()` return the plugin function instead of the module namespace.
+export { EleventyPluginPug as "module.exports" }

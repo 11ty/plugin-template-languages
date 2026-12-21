@@ -21,6 +21,16 @@ export default function (eleventyConfig) {
 }
 ```
 
+CommonJS (Node 20.19+ or 22.12+):
+
+```js
+const pugPlugin = require("@11ty/eleventy-plugin-pug");
+
+module.exports = function ($config) {
+	$config.addPlugin(pugPlugin);
+};
+```
+
 ## Options
 
 Plugin options are passed to [Pug](https://pugjs.org/api/reference.html#options). `basedir` defaults to the Eleventy includes directory.
