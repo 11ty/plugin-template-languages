@@ -1,3 +1,5 @@
+/** @jsxRuntime automatic */
+/** @jsxImportSource preact */
 export const data = {
 	layout: "Layout.jsx",
 	names: ["Ada", "<Grace>"],

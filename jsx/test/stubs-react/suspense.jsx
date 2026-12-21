@@ -1,3 +1,5 @@
+/** @jsxRuntime automatic */
+/** @jsxImportSource react */
 import { Suspense, use } from "react";
 
 const message = new Promise((resolve) => setTimeout(() => resolve("Loaded"), 10));

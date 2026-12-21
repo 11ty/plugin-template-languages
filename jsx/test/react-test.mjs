@@ -6,7 +6,7 @@ import Eleventy from "@11ty/eleventy";
 import { prerender } from "react-dom/static";
 
 const input = fileURLToPath(new URL("./stubs-react/", import.meta.url));
-// Set before the plugin imports tsx, which reads it once.
+// The plugin reads this to pick the renderer; stubs use pragmas because tsx on Node 18 ignores a runtime change.
 process.env.TSX_TSCONFIG_PATH = `${input}tsconfig.json`;
 const { default: JsxPlugin } = await import("../jsxConfig.js");
 
