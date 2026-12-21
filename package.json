@@ -3,7 +3,7 @@
 	"workspaces": [
 		"ejs",
 		"jsx",
-		"tsx"
+		"tsx",
 		"handlebars",
 		"mustache",
 		"haml",
