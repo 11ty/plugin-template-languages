@@ -31,7 +31,7 @@
 	"dependencies": {
 		"get-tsconfig": "^4.14.8",
 		"jsx-async-runtime": "^4.0.0",
-		"tsx": "^4.16.2"
+		"tsx": "^4.23.16"
 	},
 	"peerDependencies": {
 		"preact-render-to-string": ">=6",
