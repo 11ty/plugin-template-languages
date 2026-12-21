@@ -1,5 +1,3 @@
-/** @jsxRuntime automatic */
-/** @jsxImportSource preact */
 export const data = { layout: "base.njk" };
 
 export const bundle = {

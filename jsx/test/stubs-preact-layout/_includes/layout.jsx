@@ -1,5 +1,3 @@
-/** @jsxRuntime automatic */
-/** @jsxImportSource preact */
 export default function Layout({ title, content }) {
 	return (
 		<article>

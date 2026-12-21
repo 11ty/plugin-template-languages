@@ -1,5 +1,3 @@
-/** @jsxRuntime automatic */
-/** @jsxImportSource preact */
 import Child from "./_includes/child.jsx";
 
 export const data = {

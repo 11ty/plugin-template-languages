@@ -1,5 +1,3 @@
-/** @jsxRuntime automatic */
-/** @jsxImportSource react */
 export const data = {
 	layout: "Layout.jsx",
 	names: ["Ada", "<Grace>"],

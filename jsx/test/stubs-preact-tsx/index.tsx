@@ -1,5 +1,3 @@
-/** @jsxRuntime automatic */
-/** @jsxImportSource preact */
 type Props = { items: string[] };
 
 export const data = { items: ["a", "b"] };

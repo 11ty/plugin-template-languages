@@ -1,5 +1,3 @@
-/** @jsxRuntime automatic */
-/** @jsxImportSource preact */
 import { useState } from "preact/hooks";
 
 export default function Child({ label }) {

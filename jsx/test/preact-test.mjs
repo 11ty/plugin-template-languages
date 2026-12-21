@@ -5,16 +5,15 @@ import { fileURLToPath } from "node:url";
 
 import Eleventy from "@11ty/eleventy";
 
+import JsxPlugin from "../jsxConfig.js";
+
 const dirname = path.dirname(fileURLToPath(import.meta.url));
-// The plugin reads this to pick the renderer; stubs use pragmas because tsx on Node 18 ignores a runtime change.
-process.env.TSX_TSCONFIG_PATH = path.join(dirname, "stubs-preact/tsconfig.json");
-const { default: JsxPlugin } = await import("../jsxConfig.js");
 
 function getEleventy(stubs, config = () => {}) {
 	return new Eleventy(path.join(dirname, stubs), undefined, {
 		quietMode: true,
 		config: (eleventyConfig) => {
-			eleventyConfig.addPlugin(JsxPlugin);
+			eleventyConfig.addPlugin(JsxPlugin, { jsxImportSource: "preact" });
 			config(eleventyConfig);
 		},
 	});
@@ -46,4 +45,15 @@ test("Preact component as a layout", async function () {
 test("TSX components", async function () {
 	let [result] = await getEleventy("stubs-preact-tsx").toJSON();
 	strictEqual(result.content, `<ul><li>a</li><li>b</li></ul>`);
+});
+
+test("Imported components are template dependencies", async function () {
+	let elev = getEleventy("stubs-preact", (eleventyConfig) => {
+		eleventyConfig.addFilter("upper", (str) => str.toUpperCase());
+	});
+	await elev.toJSON();
+	let template = path.relative(".", path.join(dirname, "stubs-preact/index.jsx"));
+	let child = path.relative(".", path.join(dirname, "stubs-preact/_includes/child.jsx"));
+
+	strictEqual(elev.eleventyConfig.usesGraph.isFileUsedBy(template, child), true);
 });

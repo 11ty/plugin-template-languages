@@ -3,7 +3,7 @@
 Adds support for JSX and TSX template files in Eleventy v3.0 and newer.
 
 - 11ty Docs https://www.11ty.dev/docs/languages/jsx/
-- `tsx` package: https://tsx.is
+- `esbuild` package: https://esbuild.github.io
 - `jsx-async-runtime` package: https://github.com/jeasx/jsx-async-runtime
 - `react-dom` package: https://www.npmjs.com/package/react-dom
 - `preact-render-to-string` package: https://github.com/preactjs/preact-render-to-string
@@ -26,19 +26,15 @@ export default function ($config) {
 
 This plugin requires ESM: your project `package.json` must contain `"type": "module"`.
 
-Add a `tsconfig.json` to your project root. Its `jsxImportSource` sets the JSX runtime, and `allowJs` applies it to `.jsx` files too:
+The `jsxImportSource` option sets the JSX runtime (default `jsx-async-runtime`):
 
-```json
-{
-	"compilerOptions": {
-		"allowJs": true,
-		"jsx": "react-jsx",
-		"jsxImportSource": "jsx-async-runtime"
-	}
-}
+```js
+$config.addPlugin(jsxPlugin, {
+	jsxImportSource: "preact",
+});
 ```
 
-The plugin picks the matching renderer from the same `jsxImportSource`:
+The plugin picks the matching renderer:
 
 | `jsxImportSource` | Renderer | Install |
 | --- | --- | --- |
@@ -50,6 +46,7 @@ For any other runtime, pass a `render` function that takes the JSX node and retu
 
 ```js
 $config.addPlugin(jsxPlugin, {
+	jsxImportSource: "my-jsx-runtime",
 	render: (node) => myRenderer(node),
 });
 ```
@@ -60,6 +57,7 @@ With React 19, use `prerender` to wait for data loaded with `use()` inside `<Sus
 import { prerender } from "react-dom/static";
 
 $config.addPlugin(jsxPlugin, {
+	jsxImportSource: "react",
 	render: async (node) => {
 		let { prelude } = await prerender(node);
 		return new Response(prelude).text();
@@ -67,16 +65,13 @@ $config.addPlugin(jsxPlugin, {
 });
 ```
 
-Without a `tsconfig.json`, the plugin uses `jsx-async-runtime`; add these comments to the top of each `.jsx` and `.tsx` file:
-
-```jsx
-/** @jsxRuntime automatic */
-/** @jsxImportSource jsx-async-runtime */
-```
+For editor type checking, set the same `jsxImportSource` in your `tsconfig.json`. The plugin doesn’t read it.
 
 ## How it works
 
-Eleventy template files ending in `.jsx` or `.tsx` will be processed by this plugin, by means of the [`tsx` project](https://tsx.is). `tsx` turns the template into JSX nodes using the [`esbuild`](https://esbuild.github.io) package.
+The plugin adds a Node.js module hook that compiles `.jsx` and `.tsx` files with [`esbuild`](https://esbuild.github.io), outside of `node_modules`. Other files, including `.ts`, are left to Node.js. The hook applies to the whole process, so use one `jsxImportSource` per Eleventy run.
+
+In watch mode, changes to imported `.jsx` and `.tsx` components rebuild the templates that use them.
 
 Every `.jsx` and `.tsx` file in your input directory is built as a template, so keep client-side components in `_includes`, outside the input directory, or in an ignored path (e.g. `$config.ignores.add("**/*.client.jsx")`).
 

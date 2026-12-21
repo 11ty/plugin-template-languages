@@ -5,16 +5,15 @@ import { fileURLToPath } from "node:url";
 import Eleventy from "@11ty/eleventy";
 import { prerender } from "react-dom/static";
 
+import JsxPlugin from "../jsxConfig.js";
+
 const input = fileURLToPath(new URL("./stubs-react/", import.meta.url));
-// The plugin reads this to pick the renderer; stubs use pragmas because tsx on Node 18 ignores a runtime change.
-process.env.TSX_TSCONFIG_PATH = `${input}tsconfig.json`;
-const { default: JsxPlugin } = await import("../jsxConfig.js");
 
 async function getTestResults(pluginOptions) {
 	let elev = new Eleventy(input, undefined, {
 		quietMode: true,
 		config: (eleventyConfig) => {
-			eleventyConfig.addPlugin(JsxPlugin, pluginOptions);
+			eleventyConfig.addPlugin(JsxPlugin, { jsxImportSource: "react", ...pluginOptions });
 		},
 	});
 	return elev.toJSON();
