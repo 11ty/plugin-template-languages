@@ -1,16 +1,18 @@
 /** @jsxRuntime automatic */
 /** @jsxImportSource preact */
+import Child from "./_includes/child.jsx";
+
 export const data = {
-	layout: "Layout.jsx",
-	names: ["Ada", "<Grace>"],
+	title: "Possums",
+	permalink: "/possums/",
 };
 
-export function render({ names }) {
+export default function Page({ title, page }) {
 	return (
-		<ul>
-			{names.map((name) => (
-				<li key={name}>{name}</li>
-			))}
-		</ul>
+		<main>
+			<h1>{title}</h1>
+			<p>{page.url}</p>
+			<Child label={this.upper("hello")} />
+		</main>
 	);
 }

@@ -4,7 +4,7 @@ import { getTsconfig, parseTsconfig } from "get-tsconfig";
 const RENDERERS = {
 	"jsx-async-runtime": async () => (await import("jsx-async-runtime")).jsxToString,
 	react: async () => (await import("react-dom/server")).renderToStaticMarkup,
-	preact: async () => (await import("preact-render-to-string")).render,
+	preact: async () => (await import("preact-render-to-string")).renderToStringAsync,
 };
 
 // Uses the same tsconfig lookup as tsx so the renderer matches the JSX transform.

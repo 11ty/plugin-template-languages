@@ -44,7 +44,7 @@ The plugin picks the matching renderer from the same `jsxImportSource`:
 | --- | --- | --- |
 | `jsx-async-runtime` (default) | `jsxToString` | (included) |
 | `react` | `renderToStaticMarkup` from `react-dom/server` | `react react-dom` |
-| `preact` | `render` from `preact-render-to-string` | `preact preact-render-to-string` |
+| `preact` | `renderToStringAsync` from `preact-render-to-string` | `preact preact-render-to-string` |
 
 For any other runtime, pass a `render` function that takes the JSX node and returns a string or a Promise for one:
 
@@ -81,6 +81,36 @@ Eleventy template files ending in `.jsx` or `.tsx` will be processed by this plu
 Every `.jsx` and `.tsx` file in your input directory is built as a template, so keep client-side components in `_includes`, outside the input directory, or in an ignored path (e.g. `$config.ignores.add("**/*.client.jsx")`).
 
 Templates render on the server only. No JavaScript is sent to the browser.
+
+## Templates
+
+Templates work like [`11ty.js` JavaScript templates](https://www.11ty.dev/docs/languages/javascript/): export a function (or a class with a `render` method), plus optional `data`. The function is called with the data cascade, and with JavaScript Template Functions as `this`:
+
+```jsx
+export const data = { title: "Possums" };
+
+export default function ({ title }) {
+	return <h1>{this.slugify(title)}</h1>;
+}
+```
+
+Eleventy calls this function directly, so hooks (`useState`, `use()`) only work in the components it renders, not in the function itself. Pass `page`, data and filters to nested components as props.
+
+To add content to a [bundle](https://www.11ty.dev/docs/plugins/bundle/), use a `bundle` export with a `render` export (not a default export):
+
+```jsx
+export const bundle = {
+	head: `<meta name="description" content="Website about possums">`,
+};
+
+export function render() {
+	return <h1>Possums</h1>;
+}
+```
+
+This needs a `head` bundle (`$config.addBundle("head")`), output in a layout with `{% getBundle "head" %}`.
+
+### Layouts
 
 Here is an example of a `MainLayout.jsx` template with `jsx-async-runtime`:
 

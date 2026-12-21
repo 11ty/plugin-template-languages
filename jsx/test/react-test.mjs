@@ -12,6 +12,7 @@ const { default: JsxPlugin } = await import("../jsxConfig.js");
 
 async function getTestResults(pluginOptions) {
 	let elev = new Eleventy(input, undefined, {
+		quietMode: true,
 		config: (eleventyConfig) => {
 			eleventyConfig.addPlugin(JsxPlugin, pluginOptions);
 		},

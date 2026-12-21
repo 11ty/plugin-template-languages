@@ -34,11 +34,19 @@
 		"tsx": "^4.23.16"
 	},
 	"peerDependencies": {
+		"preact": ">=11",
 		"preact-render-to-string": ">=6",
+		"react": ">=18",
 		"react-dom": ">=18"
 	},
 	"peerDependenciesMeta": {
+		"preact": {
+			"optional": true
+		},
 		"preact-render-to-string": {
+			"optional": true
+		},
+		"react": {
 			"optional": true
 		},
 		"react-dom": {

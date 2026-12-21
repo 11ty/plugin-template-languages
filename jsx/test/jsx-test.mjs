@@ -9,6 +9,7 @@ const input = fileURLToPath(new URL("./stubs/", import.meta.url));
 
 export async function getTestResults(configCallback, pluginOptions) {
 	let elev = new Eleventy(input, undefined, {
+		quietMode: true,
 		config: (eleventyConfig) => {
 			eleventyConfig.addPlugin(JsxPlugin, pluginOptions);
 
@@ -83,4 +84,11 @@ test("Custom render option", async function () {
 	let result = results.find((entry) => entry.url === "/escaped/");
 
 	strictEqual(result.content, "custom:p");
+});
+
+test("render export gets functions as this", async function () {
+	let results = await getTestResults(() => {});
+	let result = results.find((entry) => entry.url === "/filter/");
+
+	strictEqual(result.content, "<p>possums-rule</p>");
 });
