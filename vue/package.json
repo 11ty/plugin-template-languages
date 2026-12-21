@@ -1,0 +1,61 @@
+{
+	"name": "@11ty/eleventy-plugin-vue",
+	"version": "2.0.0",
+	"description": "Use Vue 3 Single File Components (SFC) in Eleventy.",
+	"main": "vueConfig.js",
+	"exports": {
+		".": "./vueConfig.js",
+		"./VueCompiler": "./VueCompiler.js",
+		"./package.json": "./package.json"
+	},
+	"type": "module",
+	"engines": {
+		"node": ">=22"
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"files": [
+		"vueConfig.js",
+		"VueCompiler.js"
+	],
+	"funding": {
+		"type": "opencollective",
+		"url": "https://opencollective.com/11ty"
+	},
+	"keywords": [
+		"eleventy",
+		"eleventy-plugin"
+	],
+	"author": {
+		"name": "Zach Leatherman",
+		"url": "https://zachleat.com/"
+	},
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/11ty/plugin-template-languages.git",
+		"directory": "vue"
+	},
+	"bugs": "https://github.com/11ty/plugin-template-languages/issues",
+	"homepage": "https://www.11ty.dev/",
+	"scripts": {
+		"test": "echo \"Error: run tests from root directory\" && exit 1"
+	},
+	"11ty": {
+		"compatibility": ">=3.0.0"
+	},
+	"dependencies": {
+		"@11ty/eleventy-utils": "^3.1.0",
+		"@vue/server-renderer": "^3.5.47",
+		"obug": "^3.0.0",
+		"rollup": "^4.71.0",
+		"rollup-plugin-css-only": "^4.5.5",
+		"rollup-plugin-vue": "^6.0.0",
+		"tinyglobby": "^0.2.17",
+		"vue": "^3.5.47"
+	},
+	"devDependencies": {
+		"postcss-nested": "^9.0.0"
+	}
+}

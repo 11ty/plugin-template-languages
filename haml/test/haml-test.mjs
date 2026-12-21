@@ -1,5 +1,5 @@
 import { strictEqual } from "node:assert";
-import { test, describe } from "node:test";
+import { test } from "node:test";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -8,8 +8,8 @@ import Eleventy from "@11ty/eleventy";
 
 import HamlPlugin from "../hamlConfig.js";
 
-const dirname = path.dirname(import.meta.url);
-const input = fileURLToPath(path.join(dirname, "stubs"));
+const dirname = path.dirname(fileURLToPath(import.meta.url));
+const input = path.relative(".", path.join(dirname, "stubs"));
 
 async function getTestResults(configCallback, options = {}) {
 	let elev = new Eleventy(input, undefined, {

@@ -1,6 +1,6 @@
 {
 	"name": "@11ty/eleventy-plugin-ejs",
-	"version": "1.0.0-alpha.1",
+	"version": "1.0.0",
 	"description": "The `ejs` template language plugin for Eleventy v3 and newer.",
 	"main": "ejsConfig.js",
 	"type": "commonjs",
@@ -17,12 +17,13 @@
 		"type": "opencollective",
 		"url": "https://opencollective.com/11ty"
 	},
-	"author": "Zach Leatherman <zach@zachleat.com> (https://zachleat.com/)",
+	"author": "Zach Leatherman (https://zachleat.com/)",
 	"repository": {
 		"type": "git",
-		"url": "git://github.com/11ty/eleventy.git"
+		"url": "git+https://github.com/11ty/plugin-template-languages.git",
+		"directory": "ejs"
 	},
-	"bugs": "https://github.com/11ty/eleventy/issues",
+	"bugs": "https://github.com/11ty/plugin-template-languages/issues",
 	"homepage": "https://www.11ty.dev/",
 	"scripts": {
 		"test": "echo \"Error: run tests from root directory\" && exit 1"
