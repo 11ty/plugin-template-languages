@@ -44,7 +44,7 @@
 	},
 	"homepage": "https://github.com/11ty/plugin-template-languages#readme",
 	"engines": {
-		"node": ">=18"
+		"node": ">=20.19"
 	},
 	"dependencies": {
 		"debug": "^4.4.3",
