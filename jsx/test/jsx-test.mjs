@@ -3,11 +3,9 @@ import { test } from "node:test";
 
 import Eleventy from "@11ty/eleventy";
 import JsxPlugin from "../jsxConfig.js";
-import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const dirname = path.dirname(import.meta.url);
-const input = fileURLToPath(path.join(dirname, "stubs"));
+const input = fileURLToPath(new URL("./stubs/", import.meta.url));
 
 export async function getTestResults(configCallback, pluginOptions) {
 	let elev = new Eleventy(input, undefined, {
