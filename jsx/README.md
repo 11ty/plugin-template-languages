@@ -1,10 +1,12 @@
 # `@11ty/eleventy-plugin-jsx`
 
-Adds support for JSX template files in Eleventy v3.0 and newer.
+Adds support for JSX and TSX template files in Eleventy v3.0 and newer.
 
 - 11ty Docs https://www.11ty.dev/docs/languages/jsx/
 - `tsx` package: https://tsx.is
+- `jsx-async-runtime` package: https://github.com/jeasx/jsx-async-runtime
 - `react-dom` package: https://www.npmjs.com/package/react-dom
+- `preact-render-to-string` package: https://github.com/preactjs/preact-render-to-string
 
 ## Installation
 
@@ -12,42 +14,87 @@ Adds support for JSX template files in Eleventy v3.0 and newer.
 npm install @11ty/eleventy-plugin-jsx
 ```
 
-Add to your configuration file (ESM version shown):
+Add to your configuration file:
 
 ```js
 import jsxPlugin from "@11ty/eleventy-plugin-jsx";
 
-export default function (eleventyConfig) {
-	eleventyConfig.addPlugin(jsxPlugin);
+export default function ($config) {
+	$config.addPlugin(jsxPlugin);
 }
+```
+
+This plugin requires ESM: your project `package.json` must contain `"type": "module"`.
+
+Add a `tsconfig.json` to your project root. Its `jsxImportSource` sets the JSX runtime, and `allowJs` applies it to `.jsx` files too:
+
+```json
+{
+	"compilerOptions": {
+		"allowJs": true,
+		"jsx": "react-jsx",
+		"jsxImportSource": "jsx-async-runtime"
+	}
+}
+```
+
+The plugin picks the matching renderer from the same `jsxImportSource`:
+
+| `jsxImportSource` | Renderer | Install |
+| --- | --- | --- |
+| `jsx-async-runtime` (default) | `jsxToString` | (included) |
+| `react` | `renderToStaticMarkup` from `react-dom/server` | `react react-dom` |
+| `preact` | `render` from `preact-render-to-string` | `preact preact-render-to-string` |
+
+For any other runtime, pass a `render` function that takes the JSX node and returns a string or a Promise for one:
+
+```js
+$config.addPlugin(jsxPlugin, {
+	render: (node) => myRenderer(node),
+});
+```
+
+Without a `tsconfig.json`, the plugin uses `jsx-async-runtime`; add these comments to the top of each `.jsx` and `.tsx` file:
+
+```jsx
+/** @jsxRuntime automatic */
+/** @jsxImportSource jsx-async-runtime */
 ```
 
 ## How it works
 
-Eleventy template files ending in `.jsx` will be processed by this plugin, by means of the [`tsx` project](https://tsx.is). `tsx` turns the template into JSX nodes using the [`esbuild`](https://esbuild.github.io) package.
+Eleventy template files ending in `.jsx` or `.tsx` will be processed by this plugin, by means of the [`tsx` project](https://tsx.is). `tsx` turns the template into JSX nodes using the [`esbuild`](https://esbuild.github.io) package.
 
-Every `.jsx` file in your input directory is built as a template, so keep client-side components in `_includes`, outside the input directory, or in an ignored path (e.g. `$config.ignores.add("**/*.client.jsx")`).
+Every `.jsx` and `.tsx` file in your input directory is built as a template, so keep client-side components in `_includes`, outside the input directory, or in an ignored path (e.g. `$config.ignores.add("**/*.client.jsx")`).
 
-To render into a string, this plugin uses a server-side renderer from the [`react-dom`](https://www.npmjs.com/package/react-dom) package. It is *not* client-side React. No React is needed in the browser.
+Templates render on the server only. No JavaScript is sent to the browser.
 
-Here is an example of a `MainLayout.jsx` template:
+Here is an example of a `MainLayout.jsx` template with `jsx-async-runtime`:
 
 ```jsx
-import * as React from "react";
+import { html } from "jsx-async-runtime";
 
 export function render({ name, content }) {
 	return (
 		<body>
 			<h1>{name}</h1>
-			<div dangerouslySetInnerHTML={{__html: content}}></div>
+			<div>{html(content)}</div>
 		</body>
 	);
 }
 ```
 
-This 11ty template gets `name` and `content` from the passed-in `data` object. Since `content` is a string of HTML, you pass it through the
-`dangerouslySetInnerHTML` to get it into the result.
+Text is HTML-escaped. Since `content` is a string of HTML, wrap it in `html()` to output it as is. With React or Preact, use `dangerouslySetInnerHTML` instead:
 
-Why the `import` on the first line? It's needed to tell the toolchain where to get the functions that do the node processing behind-the-scenes. `esbuild` has ways of setting this, but `tsx` only supports this for TypeScript in `tsconfig.json`. If `tsx` would support the correct [`esbuild` flag](https://esbuild.github.io/content-types/#auto-import-for-jsx), we could skip this line when not using TypeScript.
+```jsx
+export function render({ name, content }) {
+	return (
+		<body>
+			<h1>{name}</h1>
+			<div dangerouslySetInnerHTML={{ __html: content }} />
+		</body>
+	);
+}
+```
 
-Why the use of the React renderer? There are alternatives and `esbuild` has [a flag for that too](https://esbuild.github.io/content-types/#using-jsx-without-react). This isn't possible for the same reason: `tsx` needs a way to pass JSX options to `esbuild`.
+Front matter is not supported in `.jsx` and `.tsx` files. Use a `data` export instead.

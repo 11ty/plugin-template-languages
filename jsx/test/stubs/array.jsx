@@ -1,5 +1,5 @@
-import * as React from "react";
-
+/** @jsxRuntime automatic */
+/** @jsxImportSource jsx-async-runtime */
 export function render() {
-	return [<li key="a">a</li>, <li key="b">b</li>];
+	return [<li>a</li>, <li>b</li>];
 }

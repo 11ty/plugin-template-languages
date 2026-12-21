@@ -1,7 +1,7 @@
 {
 	"name": "@11ty/eleventy-plugin-jsx",
 	"version": "1.0.0-alpha.1",
-	"description": "The JSX template language plugin for Eleventy v3 and newer.",
+	"description": "The JSX and TSX template language plugin for Eleventy v3 and newer.",
 	"main": "jsxConfig.js",
 	"type": "module",
 	"engines": {
@@ -28,8 +28,26 @@
 		"test": "echo \"Error: run tests from root directory\" && exit 1"
 	},
 	"dependencies": {
-		"react": "^18.3.1",
-		"react-dom": "^18.3.1",
+		"get-tsconfig": "^4.14.8",
+		"jsx-async-runtime": "^4.0.0",
 		"tsx": "^4.16.2"
+	},
+	"peerDependencies": {
+		"preact-render-to-string": ">=6",
+		"react-dom": ">=18"
+	},
+	"peerDependenciesMeta": {
+		"preact-render-to-string": {
+			"optional": true
+		},
+		"react-dom": {
+			"optional": true
+		}
+	},
+	"devDependencies": {
+		"preact": "^11.3.0",
+		"preact-render-to-string": "^6.8.4",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1"
 	}
 }

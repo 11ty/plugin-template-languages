@@ -9,10 +9,10 @@ import { fileURLToPath } from "node:url";
 const dirname = path.dirname(import.meta.url);
 const input = fileURLToPath(path.join(dirname, "stubs"));
 
-export async function getTestResults(configCallback) {
+export async function getTestResults(configCallback, pluginOptions) {
 	let elev = new Eleventy(input, undefined, {
 		config: (eleventyConfig) => {
-			eleventyConfig.addPlugin(JsxPlugin);
+			eleventyConfig.addPlugin(JsxPlugin, pluginOptions);
 
 			configCallback(eleventyConfig);
 		},
@@ -51,4 +51,38 @@ test("JSX template that returns an array", async function () {
 	let result = results.find((entry) => entry.url === "/array/");
 
 	strictEqual(result.content, "<li>a</li><li>b</li>");
+});
+
+test("TSX standard template", async function () {
+	const md = `---
+layout: MainLayout.tsx
+---
+The body goes here.
+`;
+	let results = await getTestResults((eleventyConfig) => {
+		eleventyConfig.addTemplate("hello.md", md, {
+			name: "<Zach>",
+		});
+	});
+	let result = results.find((entry) => entry.url === "/hello/");
+
+	const expected = `<body><h1>&lt;Zach&gt;</h1><div><p>The body goes here.</p>\n</div></body>`
+
+	strictEqual(result.content, expected);
+});
+
+test("TSX template escapes text", async function () {
+	let results = await getTestResults(() => {});
+	let result = results.find((entry) => entry.url === "/escaped/");
+
+	strictEqual(result.content, "<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>");
+});
+
+test("Custom render option", async function () {
+	let results = await getTestResults(() => {}, {
+		render: (content) => `custom:${content.tag}`,
+	});
+	let result = results.find((entry) => entry.url === "/escaped/");
+
+	strictEqual(result.content, "custom:p");
 });
