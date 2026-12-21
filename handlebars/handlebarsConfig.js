@@ -71,7 +71,7 @@ module.exports = function (eleventyConfig, options = {}) {
 
 	options = Object.assign(
 		{
-			// Override the ejs instance
+			// Override the handlebars instance
 			eleventyLibraryOverride: undefined,
 		},
 		options || {},
