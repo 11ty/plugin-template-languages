@@ -54,6 +54,19 @@ $config.addPlugin(jsxPlugin, {
 });
 ```
 
+With React 19, use `prerender` to wait for data loaded with `use()` inside `<Suspense>` (the default `renderToStaticMarkup` outputs the fallback instead):
+
+```js
+import { prerender } from "react-dom/static";
+
+$config.addPlugin(jsxPlugin, {
+	render: async (node) => {
+		let { prelude } = await prerender(node);
+		return new Response(prelude).text();
+	},
+});
+```
+
 Without a `tsconfig.json`, the plugin uses `jsx-async-runtime`; add these comments to the top of each `.jsx` and `.tsx` file:
 
 ```jsx
