@@ -48,8 +48,8 @@
 	"dependencies": {
 		"@11ty/eleventy-utils": "^3.1.0",
 		"obug": "^3.0.0",
-		"rollup": "^4.70.0",
-		"svelte": "^5.60.2",
+		"rollup": "^4.71.0",
+		"svelte": "^5.61.0",
 		"tinyglobby": "^0.2.17"
 	}
 }
