@@ -18,6 +18,21 @@ export default function createPugExtension(options = {}) {
 	return {
 		outputFileExtension: 'html',
 
+		compileOptions: {
+			// Renders as Pug plain text, so `#{}` interpolation works and `404.html` does not become a tag.
+			permalink(permalink, inputPath) {
+				// Eleventy replaces the permalink with this return value, so non-strings pass through.
+				if (typeof permalink !== 'string') {
+					return permalink
+				}
+
+				const render = pug.compile(`| ${permalink}`, { filename: inputPath })
+				return function(data) {
+					return render(data)
+				}
+			},
+		},
+
 		// Runs once per build, so the cache never outlives a watch rebuild.
 		init() {
 			cache = new Map()

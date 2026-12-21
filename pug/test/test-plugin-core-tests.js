@@ -176,6 +176,30 @@ block content
 		})
 	})
 
+	context('Permalinks', function() {
+		const input = './pug/test-stubs/virtual'
+
+		it('Leaves a plain permalink alone', async function() {
+			let results = await getResults(input, "index.pug", "p hi", { permalink: "404.html" });
+			equal(results[0].outputPath, "./_site/404.html");
+		})
+
+		it('Interpolates data', async function() {
+			let results = await getResults(input, "index.pug", "p hi", { permalink: "/posts/#{slug}/", slug: "hello" });
+			equal(results[0].outputPath, "./_site/posts/hello/index.html");
+		})
+
+		it('Skips interpolation with dynamicPermalink: false', async function() {
+			let results = await getResults(input, "index.pug", "p hi", { permalink: "/#{slug}.html", slug: "hello", dynamicPermalink: false });
+			equal(results[0].outputPath, "./_site/#{slug}.html");
+		})
+
+		it('Supports permalink functions', async function() {
+			let results = await getResults(input, "index.pug", "p hi", { permalink: data => `/${data.slug}/`, slug: "hello" });
+			equal(results[0].outputPath, "./_site/hello/index.html");
+		})
+	})
+
 	context('Dependencies', function() {
 		it('Registers includes as dependencies', async function() {
 			let eleventyInstance = new Eleventy('./pug/test-stubs/virtual', undefined, {

@@ -46,3 +46,13 @@ export default function ($config) {
 ```
 
 Template data is not used as Pug options.
+
+## Permalinks
+
+Permalink strings render as Pug [plain text](https://pugjs.org/language/plain-text.html), so use [`#{}` (escaped) or `!{}` (unescaped)](https://pugjs.org/language/interpolation.html) for data.
+
+```yaml
+---
+permalink: "/blog/#{blogpost.slug}/"
+---
+```
