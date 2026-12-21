@@ -24,11 +24,13 @@ export default function (eleventyConfig) {
 
 ## How it works
 
-Eleventy template files ending in `.11ty.jsx` will be processed by this plugin, by means of the [`tsx` project](https://tsx.is). `tsx` turns the template into JSX nodes using the [`esbuild`](https://esbuild.github.io) package.
+Eleventy template files ending in `.jsx` will be processed by this plugin, by means of the [`tsx` project](https://tsx.is). `tsx` turns the template into JSX nodes using the [`esbuild`](https://esbuild.github.io) package.
+
+Every `.jsx` file in your input directory is built as a template, so keep client-side components in `_includes`, outside the input directory, or in an ignored path (e.g. `$config.ignores.add("**/*.client.jsx")`).
 
 To render into a string, this plugin uses a server-side renderer from the [`react-dom`](https://www.npmjs.com/package/react-dom) package. It is *not* client-side React. No React is needed in the browser.
 
-Here is an example of a `MainLayout.11ty.jsx` template:
+Here is an example of a `MainLayout.jsx` template:
 
 ```jsx
 import * as React from "react";

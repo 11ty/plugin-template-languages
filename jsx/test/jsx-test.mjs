@@ -23,17 +23,32 @@ export async function getTestResults(configCallback) {
 
 test("JSX standard template", async function () {
 	const md = `---
-layout: MainLayout.11ty.jsx
+layout: MainLayout.jsx
 ---
 The body goes here.
 `;
-	let [result] = await getTestResults((eleventyConfig) => {
+	let results = await getTestResults((eleventyConfig) => {
 		eleventyConfig.addTemplate("hello.md", md, {
 			name: "Zach",
 		});
 	});
+	let result = results.find((entry) => entry.url === "/hello/");
 
 	const expected = `<body><h1>Zach</h1><div><p>The body goes here.</p>\n</div></body>`
 
 	strictEqual(result.content, expected);
+});
+
+test("JSX template that returns a string", async function () {
+	let results = await getTestResults(() => {});
+	let result = results.find((entry) => entry.url === "/string/");
+
+	strictEqual(result.content, "<p>Plain string</p>");
+});
+
+test("JSX template that returns an array", async function () {
+	let results = await getTestResults(() => {});
+	let result = results.find((entry) => entry.url === "/array/");
+
+	strictEqual(result.content, "<li>a</li><li>b</li>");
 });
